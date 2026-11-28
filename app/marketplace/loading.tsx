@@ -1,0 +1,28 @@
+export default function MarketplaceLoading() {
+  return (
+    <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px' }}>
+        <div style={{ display: 'flex', gap: '16px', marginBottom: '24px' }}>
+          <div style={{ width: '240px', height: '400px', background: '#1a1b1f', borderRadius: '12px' }} />
+          <div style={{ flex: 1 }}>
+            <div style={{ height: '32px', width: '200px', background: '#1a1b1f', borderRadius: '8px', marginBottom: '20px' }} />
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '16px' }}>
+              {Array.from({ length: 12 }).map((_, i) => (
+                <div
+                  key={i}
+                  style={{
+                    height: '280px',
+                    borderRadius: '12px',
+                    background: 'linear-gradient(90deg, #1a1b1f 25%, #252629 50%, #1a1b1f 75%)',
+                    backgroundSize: '200% 100%',
+                    animation: 'shimmer 1.5s infinite',
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

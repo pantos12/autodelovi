@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /checkout
+Disallow: /order/
+Disallow: /cart
+
+Sitemap: https://autodelovi.sale/sitemap.xml
