@@ -2,6 +2,10 @@ import { createClient } from '@supabase/supabase-js';
 import type { Part, Category, Supplier, PriceRecord, ScrapingJob, NormalizedPart, PriceAlert, Offer } from './types';
 import { computeBand, type Band } from './confidence';
 
+function escapeIlike(s: string): string {
+  return s.replace(/[\\%_]/g, c => '\\' + c);
+}
+
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder';
 // When the service role key is not configured, fall back to the anon key so
@@ -33,7 +37,10 @@ export async function getParts(params: {
     .select(`*, category:categories(*), supplier:suppliers(id,name,slug,city,is_verified,logo_url)`, { count: 'exact' })
     .eq('status', 'active');
 
-  if (q) query = query.or(`name.ilike.%${q}%,name_sr.ilike.%${q}%,part_number.ilike.%${q}%,oem_number.ilike.%${q}%,brand.ilike.%${q}%`);
+  if (q) {
+    const eq = escapeIlike(q);
+    query = query.or(`name.ilike.%${eq}%,name_sr.ilike.%${eq}%,part_number.ilike.%${eq}%,oem_number.ilike.%${eq}%,brand.ilike.%${eq}%`);
+  }
   if (category) query = query.eq('category_id', category);
   if (supplier) query = query.eq('supplier_id', supplier);
   if (min_price !== undefined) query = query.gte('price', min_price);
@@ -93,16 +100,48 @@ export async function getPriceHistory(partId: string, days = 30): Promise<PriceR
 }
 
 export async function detectPriceChanges(parts: Array<{ id: string; price: number; part_number: string; supplier_id: string }>): Promise<PriceAlert[]> {
-  if (!isConfigured()) return [];
-  const alerts: PriceAlert[] = [];
-  for (const part of parts) {
-    const { data: latest } = await supabase.from('price_history').select('price').eq('part_id', part.id).order('recorded_at', { ascending: false }).limit(1).single();
-    if (latest && Math.abs(latest.price - part.price) / latest.price > 0.05) {
-      const { data: pf } = await supabase.from('parts_v2').select('name, supplier:suppliers(name)').eq('id', part.id).single();
-      alerts.push({ part_id: part.id, part_name: (pf as any)?.name ?? part.part_number, old_price: latest.price, new_price: part.price, change_pct: ((part.price - latest.price) / latest.price) * 100, supplier_name: (pf as any)?.supplier?.name ?? '', currency: 'RSD' });
-    }
+  if (!isConfigured() || parts.length === 0) return [];
+
+  const ids = parts.map(p => p.id);
+
+  const { data: historyRows } = await supabase
+    .from('price_history')
+    .select('part_id, price, recorded_at')
+    .in('part_id', ids)
+    .order('recorded_at', { ascending: false });
+
+  const latestByPart = new Map<string, number>();
+  for (const row of historyRows ?? []) {
+    if (!latestByPart.has(row.part_id)) latestByPart.set(row.part_id, row.price);
   }
-  return alerts;
+
+  const changed = parts.filter(p => {
+    const old = latestByPart.get(p.id);
+    return old !== undefined && Math.abs(old - p.price) / old > 0.05;
+  });
+
+  if (changed.length === 0) return [];
+
+  const { data: partRows } = await supabase
+    .from('parts_v2')
+    .select('id, name, supplier:suppliers(name)')
+    .in('id', changed.map(p => p.id));
+
+  const partMap = new Map((partRows ?? []).map((r: any) => [r.id, r]));
+
+  return changed.map(p => {
+    const old = latestByPart.get(p.id)!;
+    const pf = partMap.get(p.id) as any;
+    return {
+      part_id: p.id,
+      part_name: pf?.name ?? p.part_number,
+      old_price: old,
+      new_price: p.price,
+      change_pct: ((p.price - old) / old) * 100,
+      supplier_name: pf?.supplier?.name ?? '',
+      currency: 'RSD',
+    };
+  });
 }
 
 export async function getCategories(): Promise<Category[]> {

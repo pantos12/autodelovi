@@ -46,14 +46,10 @@ export async function GET(
     if (cached?.decoded_at) {
       const age = Date.now() - new Date(cached.decoded_at).getTime();
       if (age < CACHE_MAX_AGE_MS) {
-        return NextResponse.json({
-          vin,
-          make: cached.make ?? null,
-          model: cached.model ?? null,
-          model_year: cached.model_year ?? null,
-          source: cached.source ?? SOURCE,
-          cached: true,
-        });
+        return NextResponse.json(
+          { vin, make: cached.make ?? null, model: cached.model ?? null, model_year: cached.model_year ?? null, source: cached.source ?? SOURCE, cached: true },
+          { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800' } }
+        );
       }
     }
   } catch {
