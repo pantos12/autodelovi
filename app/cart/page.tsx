@@ -10,6 +10,8 @@ export default function CartPage() {
   const freeShippingThreshold = 10000;
   const shipping = subtotal >= freeShippingThreshold ? 0 : 600;
   const total = subtotal + shipping;
+  const shippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+  const remaining = freeShippingThreshold - subtotal;
 
   if (!items || items.length === 0) {
     return (
@@ -93,12 +95,29 @@ export default function CartPage() {
               <span style={{ color: '#fff', fontSize: '14px', fontWeight: 600 }}>{subtotal.toLocaleString('sr-RS')} {currency}</span>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', gap: '12px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', gap: '12px' }}>
               <span style={{ color: '#aaa', fontSize: '14px' }}>Dostava</span>
               <span style={{ color: shipping === 0 ? '#22c55e' : '#fff', fontSize: '13px', fontWeight: 600, textAlign: 'right' }}>
-                {shipping === 0 ? 'Besplatno na stanju' : `${shipping} RSD ostalo`}
+                {shipping === 0 ? 'Besplatno' : `${shipping.toLocaleString('sr-RS')} RSD`}
               </span>
             </div>
+
+            {/* Free shipping progress */}
+            {shipping > 0 && (
+              <div style={{ marginBottom: '10px' }}>
+                <div style={{ height: '4px', background: '#252629', borderRadius: '2px', overflow: 'hidden', marginBottom: '4px' }}>
+                  <div style={{ height: '100%', width: `${shippingProgress}%`, background: '#22c55e', borderRadius: '2px', transition: 'width 0.3s ease' }} />
+                </div>
+                <p style={{ color: '#888', fontSize: '11px', margin: 0 }}>
+                  Jos {remaining.toLocaleString('sr-RS')} RSD do besplatne dostave
+                </p>
+              </div>
+            )}
+            {shipping === 0 && (
+              <p style={{ color: '#22c55e', fontSize: '11px', marginBottom: '10px' }}>
+                &#10003; Ostvarili ste besplatnu dostavu!
+              </p>
+            )}
 
             <div style={{ height: '1px', background: '#2a2b2f', margin: '14px 0' }} />
 
