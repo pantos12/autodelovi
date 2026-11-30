@@ -20,11 +20,13 @@ export const metadata: Metadata = {
     siteName: 'AutoDelovi.sale',
     title: 'AutoDelovi.sale - Premium Auto Delovi Srbija',
     description: 'Agregiramo delimicno skladiste od 50,000+ auto delova od 200+ proverenih dobavljaca sirom Srbije.',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AutoDelovi.sale - Auto Delovi Srbija' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'AutoDelovi.sale - Premium Auto Delovi Srbija',
     description: 'Pretrazite 50,000+ auto delova od 200+ dobavljaca u Srbiji.',
+    images: ['/opengraph-image'],
   },
   robots: {
     index: true,

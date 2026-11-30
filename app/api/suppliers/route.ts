@@ -10,7 +10,10 @@ export async function GET(request: NextRequest) {
     if (id) {
       const supplier = await getSupplierById(id);
       if (!supplier) return NextResponse.json({ error: 'Supplier not found' }, { status: 404 });
-      return NextResponse.json({ data: supplier });
+      return NextResponse.json(
+        { data: supplier },
+        { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' } }
+      );
     }
     const suppliers = await getSuppliers(searchParams.get('all') !== 'true');
     return NextResponse.json(
