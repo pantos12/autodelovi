@@ -1,7 +1,13 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import NavBar from './components/NavBar';
 import CartProvider from './components/CartProvider';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0c0d0f',
+};
 
 export const metadata: Metadata = {
   title: {
@@ -39,6 +45,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartProvider>
           <NavBar />
           {children}
+          <footer style={{ borderTop: '1px solid rgba(255,255,255,0.06)', padding: '24px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', maxWidth: '1200px', margin: '0 auto' }}>
+            <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>© 2026 AutoDelovi.sale</span>
+            <div style={{ display: 'flex', gap: '24px' }}>
+              <a href="/marketplace" style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', textDecoration: 'none' }}>Marketplace</a>
+              <a href="/suppliers" style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', textDecoration: 'none' }}>Dobavljaci</a>
+              <a href="/comparison" style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', textDecoration: 'none' }}>Poredenje</a>
+            </div>
+          </footer>
         </CartProvider>
       </body>
     </html>
