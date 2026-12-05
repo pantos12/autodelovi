@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '../components/CartProvider';
+import { getShippingCost } from '@/lib/constants';
 
 interface BuyerForm {
   name: string;
@@ -30,8 +31,7 @@ export default function CheckoutPage() {
   });
 
   const currency = items[0]?.price_currency || 'RSD';
-  const freeShippingThreshold = 10000;
-  const shipping = subtotal >= freeShippingThreshold ? 0 : 600;
+  const shipping = getShippingCost(subtotal);
   const total = subtotal + shipping;
 
   useEffect(() => {
@@ -211,7 +211,7 @@ export default function CheckoutPage() {
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
               <span style={{ color: '#aaa', fontSize: '13px' }}>Dostava</span>
               <span style={{ color: shipping === 0 ? '#22c55e' : '#fff', fontSize: '13px' }}>
-                {shipping === 0 ? 'Besplatno' : `${shipping} ${currency}`}
+                {shipping === 0 ? 'Besplatna dostava' : `${shipping.toLocaleString('sr-RS')} ${currency}`}
               </span>
             </div>
 

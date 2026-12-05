@@ -1,17 +1,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { getParts, getCategories } from '@/lib/supabase';
+import { STATIC_CATEGORIES } from '@/lib/constants';
 import type { Metadata } from 'next';
-
-const STATIC_CATEGORIES = [
-  { slug: 'motor', name: 'Motor', icon: '⚙️', description: 'Delovi za motor' },
-  { slug: 'kocnice', name: 'Kocnice', icon: '🛑', description: 'Kočioni sistem' },
-  { slug: 'elektronika', name: 'Elektronika', icon: '⚡', description: 'Elektronski delovi' },
-  { slug: 'karoserija', name: 'Karoserija', icon: '🚗', description: 'Karoserijski delovi' },
-  { slug: 'suspenzija', name: 'Suspenzija', icon: '🔧', description: 'Ovjesi i amortizeri' },
-  { slug: 'transmisija', name: 'Transmisija', icon: '⚙️', description: 'Menjač i kvačilo' },
-  { slug: 'ostalo', name: 'Ostalo', icon: '📦', description: 'Ostali delovi' },
-];
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const cat = STATIC_CATEGORIES.find(c => c.slug === params.slug);
