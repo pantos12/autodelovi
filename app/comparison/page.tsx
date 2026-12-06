@@ -36,6 +36,10 @@ function ComparisonContent() {
   const searchParams = useSearchParams();
   const initialIds = searchParams.get('ids')?.split(',').filter(Boolean) || [];
   const [selectedIds, setSelectedIds] = useState<string[]>(initialIds.slice(0, 3));
+
+  useEffect(() => {
+    document.title = 'Poređenje delova | AutoDelovi.sale';
+  }, []);
   const [parts, setParts] = useState<Part[]>([]);
   const [allParts, setAllParts] = useState<Part[]>([]);
   const [search, setSearch] = useState('');
@@ -96,6 +100,13 @@ function ComparisonContent() {
   }
 
   return (
+    <>
+    <style>{`
+      @media (max-width: 768px) {
+        .compare-selector { grid-template-columns: 1fr !important; }
+        .compare-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      }
+    `}</style>
     <div style={s.page}>
       <div style={s.container}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
@@ -104,7 +115,7 @@ function ComparisonContent() {
         </div>
 
         {/* Part selector */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '32px' }}>
+        <div className="compare-selector" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '32px' }}>
           {Array.from({ length: 3 }).map((_, i) => {
             const part = parts[i];
             return (
@@ -133,8 +144,9 @@ function ComparisonContent() {
 
         {/* Comparison table */}
         {parts.length > 0 && (
+          <div className="compare-table-wrap">
           <div style={{ background: '#1a1b1f', borderRadius: '12px', overflow: 'hidden', border: '1px solid #252629' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: '500px' }}>
               <thead>
                 <tr>
                   <th style={s.th}>Karakteristika</th>
@@ -158,9 +170,11 @@ function ComparisonContent() {
               </tbody>
             </table>
           </div>
+          </div>
         )}
       </div>
     </div>
+    </>
   );
 }
 

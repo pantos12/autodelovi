@@ -18,6 +18,10 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, count } = useCart();
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Plaćanje | AutoDelovi.sale';
+  }, []);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<BuyerForm>({
     name: '',

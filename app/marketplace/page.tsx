@@ -209,10 +209,21 @@ function MarketplaceContent() {
     return out;
   }
 
+  useEffect(() => {
+    document.title = 'Marketplace | AutoDelovi.sale';
+  }, []);
+
   return (
+    <>
+      <style>{`
+        @media (max-width: 768px) {
+          .marketplace-grid { grid-template-columns: 1fr !important; }
+          .marketplace-sidebar { position: static !important; }
+        }
+      `}</style>
     <div style={s.page}>
-      <div style={s.container}>
-        <div style={s.sidebar}>
+      <div className="marketplace-grid" style={s.container}>
+        <div className="marketplace-sidebar" style={s.sidebar}>
           <form onSubmit={handleSearch} style={{ marginBottom: '20px' }}>
             <label style={s.label}>Pretraga</label>
             <div style={{ display: 'flex', gap: '6px' }}>
@@ -437,6 +448,7 @@ function MarketplaceContent() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

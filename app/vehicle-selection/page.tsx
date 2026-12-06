@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { vehicleData, getModels, getEngines, getYears } from '../lib/data';
 
@@ -8,6 +8,10 @@ const steps = ['Marka', 'Model', 'Godište', 'Motor'];
 export default function VehicleSelection() {
   const router = useRouter();
   const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    document.title = 'Izbor vozila | AutoDelovi.sale';
+  }, []);
   const [make, setMake] = useState('');
   const [model, setModel] = useState('');
   const [year, setYear] = useState('');
