@@ -51,8 +51,29 @@ export default async function PartDetail({ params }: { params: { id: string } })
     { label: 'Dobavljač', value: part.supplier?.name },
   ].filter(s => s.value);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: part.name_sr || part.name,
+    description: part.description_sr || part.description || undefined,
+    sku: part.part_number || undefined,
+    image: part.images?.[0] || undefined,
+    brand: part.brand ? { '@type': 'Brand', name: part.brand } : undefined,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'RSD',
+      price: part.price,
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: `https://autodelovi.sale/parts/${part.slug || part.id}`,
+    },
+  };
+
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <style>{`
         @media (max-width: 900px) {
           .part-detail-grid { grid-template-columns: 1fr !important; }
@@ -143,6 +164,7 @@ export default async function PartDetail({ params }: { params: { id: string } })
               <AddToCartButton part={part} inStock={inStock} full />
               <Link
                 href={`/comparison?ids=${part.id}`}
+                aria-label="Uporedi sa drugim delovima"
                 style={{ display: 'block', width: '100%', padding: '12px', background: '#252629', borderRadius: '10px', color: '#fff', fontSize: '14px', fontWeight: 600, textAlign: 'center', textDecoration: 'none', boxSizing: 'border-box' as const }}
               >
                 ≈ Uporedi

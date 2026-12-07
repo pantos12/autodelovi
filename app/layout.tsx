@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import NavBar from './components/NavBar';
+import Footer from './components/Footer';
 import CartProvider from './components/CartProvider';
 
 const inter = Inter({ subsets: ['latin', 'latin-ext'], display: 'swap' });
@@ -38,10 +39,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sr" className={inter.className}>
-      <body style={{ margin: 0, background: '#0c0d0f' }}>
+      <body style={{ margin: 0, background: '#0c0d0f', display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <a href="#main-content" className="skip-link">Preskoči na sadržaj</a>
         <CartProvider>
           <NavBar />
-          {children}
+          <main id="main-content" style={{ flex: 1 }}>{children}</main>
+          <Footer />
         </CartProvider>
       </body>
     </html>

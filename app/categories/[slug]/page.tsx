@@ -13,6 +13,8 @@ const STATIC_CATEGORIES = [
   { slug: 'ostalo', name: 'Ostalo', icon: '📦', description: 'Ostali delovi' },
 ];
 
+export const revalidate = 120;
+
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const cat = STATIC_CATEGORIES.find(c => c.slug === params.slug);
   return {
