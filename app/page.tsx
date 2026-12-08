@@ -7,9 +7,36 @@ export const metadata: Metadata = {
   description: 'Agregiramo delimicno skladiste od 50,000+ auto delova od 200+ proverenih dobavljaca sirom Srbije.',
 };
 
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://autodelovi.sale/#website',
+      url: 'https://autodelovi.sale',
+      name: 'AutoDelovi.sale',
+      description: 'Premium marketplace za auto delove u Srbiji',
+      inLanguage: 'sr',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: { '@type': 'EntryPoint', urlTemplate: 'https://autodelovi.sale/marketplace?q={search_term_string}' },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'Organization',
+      '@id': 'https://autodelovi.sale/#organization',
+      name: 'AutoDelovi.sale',
+      url: 'https://autodelovi.sale',
+      description: 'Agregiramo delimicno skladiste od 50,000+ auto delova od 200+ proverenih dobavljaca sirom Srbije.',
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <style>{`
         @media (max-width: 768px) {
           .hero-title { font-size: 44px !important; }

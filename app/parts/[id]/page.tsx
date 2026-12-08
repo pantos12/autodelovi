@@ -51,8 +51,28 @@ export default async function PartDetail({ params }: { params: { id: string } })
     { label: 'Dobavljač', value: part.supplier?.name },
   ].filter(s => s.value);
 
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: part.name_sr || part.name,
+    description: part.description_sr || part.description || `${part.name_sr || part.name} - auto deo`,
+    sku: part.part_number,
+    mpn: part.oem_number || part.part_number,
+    brand: part.brand ? { '@type': 'Brand', name: part.brand } : undefined,
+    image: part.images?.[0],
+    offers: {
+      '@type': 'Offer',
+      url: `https://autodelovi.sale/parts/${part.slug || part.id}`,
+      priceCurrency: 'RSD',
+      price: part.price,
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      seller: part.supplier ? { '@type': 'Organization', name: part.supplier.name } : undefined,
+    },
+  };
+
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
       <style>{`
         @media (max-width: 768px) {
           .part-detail-grid { grid-template-columns: 1fr !important; }
