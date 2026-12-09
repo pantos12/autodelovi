@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -81,7 +81,6 @@ function SmartImage({
       priority={!!priority}
       loading={priority ? undefined : 'lazy'}
       onError={() => setErrored(true)}
-      unoptimized
     />
   );
 }
@@ -114,7 +113,25 @@ function MarketplaceContent() {
     }
   }, [searchParams]);
 
+  const prevFiltersRef = useRef({ filterMake, filterCategory, filterInStock, sortBy, searchQuery });
+
   useEffect(() => {
+    const prev = prevFiltersRef.current;
+    const filtersChanged =
+      prev.filterMake !== filterMake ||
+      prev.filterCategory !== filterCategory ||
+      prev.filterInStock !== filterInStock ||
+      prev.sortBy !== sortBy ||
+      prev.searchQuery !== searchQuery;
+
+    prevFiltersRef.current = { filterMake, filterCategory, filterInStock, sortBy, searchQuery };
+
+    if (filtersChanged && page !== 1) {
+      setPage(1);
+      return;
+    }
+
+    let cancelled = false;
     const load = async () => {
       setLoading(true);
       try {
@@ -127,8 +144,10 @@ function MarketplaceContent() {
           params.set('page', String(page));
           const res = await fetch(`/api/search?${params}`);
           const json = await res.json();
-          setParts(json.data || []);
-          setTotal(json.meta?.total || json.data?.length || 0);
+          if (!cancelled) {
+            setParts(json.data || []);
+            setTotal(json.meta?.total || json.data?.length || 0);
+          }
         } else {
           const params = new URLSearchParams();
           if (filterMake) params.set('make', filterMake);
@@ -139,22 +158,20 @@ function MarketplaceContent() {
           params.set('page', String(page));
           const res = await fetch(`/api/parts?${params}`);
           const json = await res.json();
-          setParts(json.data || []);
-          setTotal(json.meta?.total || json.data?.length || 0);
+          if (!cancelled) {
+            setParts(json.data || []);
+            setTotal(json.meta?.total || json.data?.length || 0);
+          }
         }
       } catch {
-        setParts([]);
+        if (!cancelled) setParts([]);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     load();
+    return () => { cancelled = true; };
   }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery, page]);
-
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery]);
 
   // Persist ?avail=1
   useEffect(() => {
@@ -294,8 +311,8 @@ function MarketplaceContent() {
           </div>
 
           <div style={{ marginBottom: '16px' }}>
-            <label style={s.label}>Marka</label>
-            <select style={s.select} value={filterMake} onChange={e => setFilterMake(e.target.value)}>
+            <label htmlFor="filter-make" style={s.label}>Marka</label>
+            <select id="filter-make" style={s.select} value={filterMake} onChange={e => setFilterMake(e.target.value)}>
               <option value="">Sve marke</option>
               {['Volkswagen','BMW','Mercedes','Audi','Opel','Renault','Peugeot','Fiat','Toyota','Ford','Skoda','Seat'].map(m => (
                 <option key={m} value={m}>{m}</option>
@@ -303,8 +320,8 @@ function MarketplaceContent() {
             </select>
           </div>
           <div style={{ marginBottom: '16px' }}>
-            <label style={s.label}>Kategorija</label>
-            <select style={s.select} value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+            <label htmlFor="filter-category" style={s.label}>Kategorija</label>
+            <select id="filter-category" style={s.select} value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
               <option value="">Sve kategorije</option>
               {STATIC_CATEGORIES.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
@@ -383,7 +400,7 @@ function MarketplaceContent() {
 
                       <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
                         <Link href={partUrl} style={{ flex: 1, padding: '8px', background: '#333', borderRadius: '8px', color: '#fff', textDecoration: 'none', textAlign: 'center', fontSize: '13px' }}>Detalji</Link>
-                        <button onClick={() => toggleCompare(part.id)} style={{ padding: '8px', background: compareList.includes(part.id) ? '#f9372c' : '#333', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px' }}>≈</button>
+                        <button onClick={() => toggleCompare(part.id)} aria-label="Uporedi deo" style={{ padding: '8px', background: compareList.includes(part.id) ? '#f9372c' : '#333', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px' }}>≈</button>
                       </div>
 
                       <p style={{ color: '#666', fontSize: '10px', marginTop: '8px' }}>

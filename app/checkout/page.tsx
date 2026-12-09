@@ -186,7 +186,6 @@ export default function CheckoutPage() {
                       sizes="56px"
                       style={{ objectFit: 'cover' }}
                       loading="lazy"
-                      unoptimized
                     />
                     <span style={{ position: 'absolute', top: '-6px', right: '-6px', background: '#2a2b2f', color: '#fff', fontSize: '10px', fontWeight: 700, borderRadius: '50%', width: '18px', height: '18px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #1a1b1f' }}>{item.quantity}</span>
                   </div>
