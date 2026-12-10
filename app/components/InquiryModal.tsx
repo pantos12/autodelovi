@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useCallback, useState } from 'react';
 import type { Part } from '@/lib/types';
 
 interface Props {
@@ -40,11 +40,28 @@ export default function InquiryModal({ part, merchantId, open, onClose }: Props)
     return () => clearTimeout(t);
   }, [success, onClose]);
 
-  // Escape to close
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Auto-focus first input + trap focus + Escape to close
   useEffect(() => {
     if (!open) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const firstInput = dialog.querySelector<HTMLElement>('input, textarea, button');
+    firstInput?.focus();
+
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key !== 'Tab') return;
+      const focusable = dialog.querySelectorAll<HTMLElement>(
+        'input, textarea, button, [tabindex]:not([tabindex="-1"])'
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -102,9 +119,11 @@ export default function InquiryModal({ part, merchantId, open, onClose }: Props)
         .inquiry-modal input:focus, .inquiry-modal textarea:focus { border-color: #f9372c !important; }
       `}</style>
       <div
+        ref={dialogRef}
         className="inquiry-modal"
         role="dialog"
         aria-modal="true"
+        aria-labelledby="inquiry-modal-title"
         style={{
           width: '100%', maxWidth: '460px', background: '#1a1b1f',
           border: '1px solid #2a2b2f', borderRadius: '12px', padding: '24px',
@@ -122,7 +141,7 @@ export default function InquiryModal({ part, merchantId, open, onClose }: Props)
           }}
         >×</button>
 
-        <h2 style={{ color: '#fff', fontSize: '18px', fontWeight: 700, margin: '0 0 6px', paddingRight: '28px' }}>
+        <h2 id="inquiry-modal-title" style={{ color: '#fff', fontSize: '18px', fontWeight: 700, margin: '0 0 6px', paddingRight: '28px' }}>
           Pošalji upit
         </h2>
         {part?.name ? (
@@ -152,23 +171,24 @@ export default function InquiryModal({ part, merchantId, open, onClose }: Props)
             )}
 
             <div style={{ marginBottom: '12px' }}>
-              <label style={labelStyle}>Ime i prezime</label>
-              <input type="text" value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
+              <label htmlFor="inq-name" style={labelStyle}>Ime i prezime</label>
+              <input id="inq-name" type="text" value={name} onChange={e => setName(e.target.value)} style={inputStyle} />
             </div>
 
             <div style={{ marginBottom: '12px' }}>
-              <label style={labelStyle}>Email *</label>
-              <input type="email" required value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} />
+              <label htmlFor="inq-email" style={labelStyle}>Email *</label>
+              <input id="inq-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} style={inputStyle} />
             </div>
 
             <div style={{ marginBottom: '12px' }}>
-              <label style={labelStyle}>Telefon</label>
-              <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} />
+              <label htmlFor="inq-phone" style={labelStyle}>Telefon</label>
+              <input id="inq-phone" type="tel" value={phone} onChange={e => setPhone(e.target.value)} style={inputStyle} />
             </div>
 
             <div style={{ marginBottom: '18px' }}>
-              <label style={labelStyle}>Poruka</label>
+              <label htmlFor="inq-message" style={labelStyle}>Poruka</label>
               <textarea
+                id="inq-message"
                 rows={4}
                 value={message}
                 onChange={e => setMessage(e.target.value)}

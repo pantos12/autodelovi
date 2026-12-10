@@ -81,7 +81,6 @@ function SmartImage({
       priority={!!priority}
       loading={priority ? undefined : 'lazy'}
       onError={() => setErrored(true)}
-      unoptimized
     />
   );
 }
@@ -101,13 +100,25 @@ function MarketplaceContent() {
   const [searchInput, setSearchInput] = useState(searchParams.get('q') || '');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
+  const [debouncedMinPrice, setDebouncedMinPrice] = useState('');
+  const [debouncedMaxPrice, setDebouncedMaxPrice] = useState('');
   const [availOnly, setAvailOnly] = useState(searchParams.get('avail') === '1');
   const [page, setPage] = useState(() => {
     const p = parseInt(searchParams.get('page') || '1');
     return Number.isFinite(p) && p > 0 ? p : 1;
   });
 
-  const prevFiltersRef = useRef({ filterMake, filterCategory, filterInStock, sortBy, searchQuery, minPrice, maxPrice });
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedMinPrice(minPrice), 500);
+    return () => clearTimeout(t);
+  }, [minPrice]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedMaxPrice(maxPrice), 500);
+    return () => clearTimeout(t);
+  }, [maxPrice]);
+
+  const prevFiltersRef = useRef({ filterMake, filterCategory, filterInStock, sortBy, searchQuery, minPrice: debouncedMinPrice, maxPrice: debouncedMaxPrice });
 
   useEffect(() => {
     const q = searchParams.get('q');
@@ -125,9 +136,9 @@ function MarketplaceContent() {
       prev.filterInStock !== filterInStock ||
       prev.sortBy !== sortBy ||
       prev.searchQuery !== searchQuery ||
-      prev.minPrice !== minPrice ||
-      prev.maxPrice !== maxPrice;
-    prevFiltersRef.current = { filterMake, filterCategory, filterInStock, sortBy, searchQuery, minPrice, maxPrice };
+      prev.minPrice !== debouncedMinPrice ||
+      prev.maxPrice !== debouncedMaxPrice;
+    prevFiltersRef.current = { filterMake, filterCategory, filterInStock, sortBy, searchQuery, minPrice: debouncedMinPrice, maxPrice: debouncedMaxPrice };
 
     let effectivePage = page;
     if (filtersChanged && page !== 1) {
@@ -143,8 +154,8 @@ function MarketplaceContent() {
           params.set('q', searchQuery);
           if (filterCategory) params.set('category', filterCategory);
           if (filterInStock) params.set('in_stock', 'true');
-          if (minPrice) params.set('min_price', minPrice);
-          if (maxPrice) params.set('max_price', maxPrice);
+          if (debouncedMinPrice) params.set('min_price', debouncedMinPrice);
+          if (debouncedMaxPrice) params.set('max_price', debouncedMaxPrice);
           params.set('per_page', String(PER_PAGE));
           params.set('page', String(effectivePage));
           const res = await fetch(`/api/search?${params}`);
@@ -156,8 +167,8 @@ function MarketplaceContent() {
           if (filterMake) params.set('make', filterMake);
           if (filterCategory) params.set('category', filterCategory);
           if (filterInStock) params.set('in_stock', 'true');
-          if (minPrice) params.set('min_price', minPrice);
-          if (maxPrice) params.set('max_price', maxPrice);
+          if (debouncedMinPrice) params.set('min_price', debouncedMinPrice);
+          if (debouncedMaxPrice) params.set('max_price', debouncedMaxPrice);
           params.set('sort', sortBy);
           params.set('per_page', String(PER_PAGE));
           params.set('page', String(effectivePage));
@@ -173,7 +184,7 @@ function MarketplaceContent() {
       }
     };
     load();
-  }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery, minPrice, maxPrice, page]);
+  }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery, debouncedMinPrice, debouncedMaxPrice, page]);
 
   // Persist ?avail=1
   useEffect(() => {
