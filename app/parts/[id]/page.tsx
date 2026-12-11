@@ -51,8 +51,40 @@ export default async function PartDetail({ params }: { params: { id: string } })
     { label: 'Dobavljač', value: part.supplier?.name },
   ].filter(s => s.value);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: part.name_sr || part.name,
+    description: part.description_sr || part.description || `${part.name_sr || part.name} - ${part.brand}`,
+    sku: part.part_number || part.id,
+    mpn: part.oem_number || part.part_number,
+    brand: { '@type': 'Brand', name: part.brand || 'AutoDelovi' },
+    ...(part.images?.[0] && { image: part.images[0] }),
+    offers: {
+      '@type': 'Offer',
+      url: `https://autodelovi.sale/parts/${part.slug || part.id}`,
+      priceCurrency: 'RSD',
+      price: part.price,
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      seller: part.supplier ? { '@type': 'Organization', name: part.supplier.name } : undefined,
+    },
+    ...(vehicle && {
+      isAccessoryOrSparePartFor: {
+        '@type': 'Car',
+        name: `${vehicle.make} ${vehicle.model}`,
+        brand: { '@type': 'Brand', name: vehicle.make },
+        model: vehicle.model,
+        vehicleModelDate: String(vehicle.year_from),
+      },
+    }),
+  };
+
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <style>{`
         @media (max-width: 768px) {
           .pdp-grid { grid-template-columns: 1fr !important; }
