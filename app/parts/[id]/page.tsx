@@ -2,18 +2,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
+import { cache } from 'react';
 import { getPartBySlug, getPartById, getRelatedParts } from '@/lib/supabase';
 import type { Part } from '@/lib/types';
 import AddToCartButton from '@/app/components/AddToCartButton';
 
 export const dynamic = 'force-dynamic';
 
-async function fetchPart(id: string): Promise<Part | null> {
-  // Try slug first, then UUID
+const fetchPart = cache(async (id: string): Promise<Part | null> => {
   const bySlug = await getPartBySlug(id);
   if (bySlug) return bySlug;
   return getPartById(id);
-}
+});
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const part = await fetchPart(params.id);
@@ -38,6 +38,23 @@ export default async function PartDetail({ params }: { params: { id: string } })
   const vehicle = part.compatible_vehicles?.[0];
   const inStock = (part.stock_quantity ?? 0) > 0;
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: part.name_sr || part.name,
+    description: part.description_sr || part.description || `${part.name} - auto deo`,
+    sku: part.part_number,
+    brand: { '@type': 'Brand', name: part.brand },
+    image: part.images?.[0] || undefined,
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'RSD',
+      price: part.price,
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      seller: part.supplier ? { '@type': 'Organization', name: part.supplier.name } : undefined,
+    },
+  };
+
   const specs = [
     { label: 'Broj dela', value: part.part_number },
     { label: 'OEM broj', value: part.oem_number },
@@ -53,6 +70,7 @@ export default async function PartDetail({ params }: { params: { id: string } })
 
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px' }}>
         {/* Breadcrumb */}
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '24px', fontSize: '14px' }}>
@@ -69,7 +87,13 @@ export default async function PartDetail({ params }: { params: { id: string } })
           <span style={{ color: '#fff' }}>{part.name_sr || part.name}</span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '32px', alignItems: 'start' }}>
+        <style>{`
+          @media (max-width: 900px) {
+            .pd-grid { grid-template-columns: 1fr !important; }
+            .pd-buy { position: static !important; }
+          }
+        `}</style>
+        <div className="pd-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '32px', alignItems: 'start' }}>
           {/* Left column */}
           <div>
             {/* Image */}
@@ -81,7 +105,6 @@ export default async function PartDetail({ params }: { params: { id: string } })
                 sizes="(max-width: 1200px) 100vw, 800px"
                 style={{ objectFit: part.images?.[0] ? 'contain' : 'cover', padding: part.images?.[0] ? '16px' : 0 }}
                 priority
-                unoptimized
               />
             </div>
 
@@ -123,7 +146,7 @@ export default async function PartDetail({ params }: { params: { id: string } })
           </div>
 
           {/* Right: Buy card */}
-          <div style={{ position: 'sticky', top: '80px' }}>
+          <div className="pd-buy" style={{ position: 'sticky', top: '80px' }}>
             <div style={{ background: '#1a1b1f', borderRadius: '16px', padding: '24px', border: '1px solid #252629' }}>
               <div style={{ fontSize: '32px', fontWeight: 800, color: '#ff4d00', marginBottom: '4px' }}>
                 {part.price.toLocaleString('sr-RS')} RSD
@@ -179,7 +202,6 @@ export default async function PartDetail({ params }: { params: { id: string } })
                         sizes="(max-width: 768px) 50vw, 220px"
                         style={{ objectFit: 'cover' }}
                         loading="lazy"
-                        unoptimized
                       />
                     </div>
                     <div style={{ padding: '12px' }}>

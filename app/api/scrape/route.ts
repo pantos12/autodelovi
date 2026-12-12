@@ -38,8 +38,9 @@ export async function POST(request: NextRequest) {
 
     const result = await runScrapingPipeline(supplier, 'api', max_pages);
     return NextResponse.json({ success: true, result });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (err) {
+    console.error('[api/scrape] POST', err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'Scraping failed' }, { status: 500 });
   }
 }
 
@@ -50,7 +51,8 @@ export async function GET(request: NextRequest) {
     const limit = Math.min(parseInt(searchParams.get('limit') ?? '20'), 100);
     const jobs = await getRecentJobs(limit);
     return NextResponse.json({ data: jobs });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+  } catch (err) {
+    console.error('[api/scrape] GET', err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -33,9 +33,10 @@ export async function POST(req: Request) {
       .single();
 
     if (upsertErr || !cartRow) {
+      console.error('[cart/sync] upsert error:', upsertErr?.message);
       return NextResponse.json(
-        { ok: false, error: upsertErr?.message || 'cart_upsert_failed' },
-        { status: 200 }
+        { ok: false, error: 'cart_upsert_failed' },
+        { status: 500 }
       );
     }
 
@@ -48,9 +49,10 @@ export async function POST(req: Request) {
       .eq('cart_id', cartId);
 
     if (delErr) {
+      console.error('[cart/sync] delete error:', delErr.message);
       return NextResponse.json(
-        { ok: false, error: delErr.message },
-        { status: 200 }
+        { ok: false, error: 'cart_items_delete_failed' },
+        { status: 500 }
       );
     }
 
@@ -71,16 +73,17 @@ export async function POST(req: Request) {
       }));
       const { error: insErr } = await supabaseAdmin.from('cart_items').insert(rows);
       if (insErr) {
+        console.error('[cart/sync] insert error:', insErr.message);
         return NextResponse.json(
-          { ok: false, error: insErr.message },
-          { status: 200 }
+          { ok: false, error: 'cart_items_insert_failed' },
+          { status: 500 }
         );
       }
     }
 
     return NextResponse.json({ ok: true });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'unknown_error';
-    return NextResponse.json({ ok: false, error: message }, { status: 200 });
+    console.error('[cart/sync]', err instanceof Error ? err.message : err);
+    return NextResponse.json({ ok: false, error: 'internal_error' }, { status: 500 });
   }
 }
