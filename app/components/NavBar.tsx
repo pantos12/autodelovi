@@ -20,7 +20,6 @@ export default function NavBar() {
   const [user, setUser] = useState<User | null>(null);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const { cartCount } = useCart();
 
@@ -44,14 +43,10 @@ export default function NavBar() {
     e.preventDefault();
     if (searchQuery.trim().length >= 2) {
       router.push(`/marketplace?q=${encodeURIComponent(searchQuery.trim())}`);
-      setSearchOpen(false);
       setSearchQuery('');
     }
   }
 
-  useEffect(() => {
-    if (searchOpen && searchRef.current) searchRef.current.focus();
-  }, [searchOpen]);
 
   return (
     <>
