@@ -33,8 +33,38 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: 'AutoDelovi.sale',
+        url: 'https://autodelovi.sale',
+        description: 'Premium marketplace za auto delove u Srbiji',
+      },
+      {
+        '@type': 'WebSite',
+        name: 'AutoDelovi.sale',
+        url: 'https://autodelovi.sale',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: 'https://autodelovi.sale/marketplace?q={search_term_string}',
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  };
+
   return (
     <html lang="sr">
+      <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#f9372c" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body style={{ margin: 0, background: '#0c0d0f' }}>
         <CartProvider>
           <NavBar />
