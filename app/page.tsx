@@ -162,6 +162,35 @@ export default function Home() {
           </div>
         </section>
 
+        {/* POPULAR BRANDS */}
+        <section className="section-pad" style={{ position: 'relative', zIndex: 5, maxWidth: '900px', margin: '0 auto', padding: '0 24px 60px' }}>
+          <h2 style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '2px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', marginBottom: '20px' }}>POPULARNI BRENDOVI</h2>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            {['Bosch', 'Mann-Filter', 'Brembo', 'Valeo', 'TRW', 'NGK', 'Sachs', 'LuK', 'INA', 'ContiTech', 'WALKER', 'BLIC'].map(brand => (
+              <Link href={`/marketplace?q=${encodeURIComponent(brand)}`} key={brand} style={{ textDecoration: 'none' }}>
+                <div style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '8px', color: 'rgba(255,255,255,0.6)', fontSize: '13px', fontWeight: 500, transition: 'border-color 0.2s, color 0.2s', cursor: 'pointer' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(249,55,44,0.4)'; (e.currentTarget as HTMLElement).style.color = '#fff'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)'; (e.currentTarget as HTMLElement).style.color = 'rgba(255,255,255,0.6)'; }}>
+                  {brand}
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* CTA BANNER */}
+        <section className="section-pad" style={{ position: 'relative', zIndex: 5, maxWidth: '900px', margin: '0 auto', padding: '0 24px 60px' }}>
+          <div style={{ background: 'linear-gradient(135deg, rgba(249,55,44,0.12), rgba(249,55,44,0.04))', border: '1px solid rgba(249,55,44,0.2)', borderRadius: '16px', padding: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
+            <div>
+              <h3 style={{ fontSize: '20px', fontWeight: 700, marginBottom: '6px' }}>Besplatna dostava</h3>
+              <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '14px' }}>Na sve porudzbine preko 10.000 RSD</p>
+            </div>
+            <Link href="/marketplace" style={{ padding: '12px 28px', background: '#f9372c', borderRadius: '10px', color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: '14px', flexShrink: 0 }}>
+              Kupuj sada
+            </Link>
+          </div>
+        </section>
+
         {/* FOOTER */}
         <footer style={{ position: 'relative', zIndex: 5, borderTop: '1px solid rgba(255,255,255,0.06)', padding: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <span style={{ fontSize: '13px', color: 'rgba(255,255,255,0.3)' }}>© 2026 AutoDelovi.sale</span>
