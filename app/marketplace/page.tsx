@@ -7,6 +7,7 @@ import type { Part } from '@/lib/types';
 import AddToCartButton from '@/app/components/AddToCartButton';
 import InquiryButton from '@/app/components/InquiryButton';
 import { bandEmoji, bandLabel, type Band } from '@/lib/confidence';
+import { useDebounce } from '@/lib/useDebounce';
 
 const STATIC_CATEGORIES = [
   { slug: 'motor', name: 'Motor', icon: '⚙️' },
@@ -110,6 +111,7 @@ function MarketplaceContent() {
   const [priceRange, setPriceRange] = useState('0-0');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [availOnly, setAvailOnly] = useState(searchParams.get('avail') === '1');
+  const debouncedQuery = useDebounce(searchQuery, 300);
   const [page, setPage] = useState(() => {
     const p = parseInt(searchParams.get('page') || '1');
     return Number.isFinite(p) && p > 0 ? p : 1;
@@ -128,9 +130,9 @@ function MarketplaceContent() {
       setLoading(true);
       try {
         const [minP, maxP] = priceRange.split('-').map(Number);
-        if (searchQuery && searchQuery.length >= 2) {
+        if (debouncedQuery && debouncedQuery.length >= 2) {
           const params = new URLSearchParams();
-          params.set('q', searchQuery);
+          params.set('q', debouncedQuery);
           if (filterCategory) params.set('category', filterCategory);
           if (filterInStock) params.set('in_stock', 'true');
           if (minP > 0) params.set('min_price', String(minP));
@@ -163,11 +165,11 @@ function MarketplaceContent() {
       }
     };
     load();
-  }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery, page, priceRange]);
+  }, [filterMake, filterCategory, filterInStock, sortBy, debouncedQuery, page, priceRange]);
 
   useEffect(() => {
     setPage(1);
-  }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery, priceRange]);
+  }, [filterMake, filterCategory, filterInStock, sortBy, debouncedQuery, priceRange]);
 
   // Persist ?avail=1
   useEffect(() => {

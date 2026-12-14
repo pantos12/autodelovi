@@ -51,8 +51,29 @@ export default async function PartDetail({ params }: { params: { id: string } })
     { label: 'Dobavljač', value: part.supplier?.name },
   ].filter(s => s.value);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: part.name_sr || part.name,
+    description: part.description_sr || part.description || `${part.name} - auto deo`,
+    sku: part.part_number || part.id,
+    ...(part.images?.[0] ? { image: part.images[0] } : {}),
+    ...(part.brand ? { brand: { '@type': 'Brand', name: part.brand } } : {}),
+    offers: {
+      '@type': 'Offer',
+      price: part.price,
+      priceCurrency: 'RSD',
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      ...(part.supplier ? { seller: { '@type': 'Organization', name: part.supplier.name } } : {}),
+    },
+  };
+
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <style>{`
         @media (max-width: 768px) {
           .pd-grid { grid-template-columns: 1fr !important; }
