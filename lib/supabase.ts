@@ -15,6 +15,10 @@ export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
 
 const isConfigured = () => !!process.env.NEXT_PUBLIC_SUPABASE_URL;
 
+function escapeIlike(raw: string): string {
+  return raw.replace(/[%_\\]/g, c => '\\' + c);
+}
+
 export async function getParts(params: {
   q?: string; category?: string; make?: string; model?: string; year?: number;
   supplier?: string; min_price?: number; max_price?: number;
@@ -33,8 +37,16 @@ export async function getParts(params: {
     .select(`*, category:categories(*), supplier:suppliers(id,name,slug,city,is_verified,logo_url)`, { count: 'exact' })
     .eq('status', 'active');
 
-  if (q) query = query.or(`name.ilike.%${q}%,name_sr.ilike.%${q}%,part_number.ilike.%${q}%,oem_number.ilike.%${q}%,brand.ilike.%${q}%`);
-  if (category) query = query.eq('category_id', category);
+  if (q) { const eq = escapeIlike(q); query = query.or(`name.ilike.%${eq}%,name_sr.ilike.%${eq}%,part_number.ilike.%${eq}%,oem_number.ilike.%${eq}%,brand.ilike.%${eq}%`); }
+  if (category) {
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(category);
+    if (isUuid) {
+      query = query.eq('category_id', category);
+    } else {
+      const { data: cat } = await supabase.from('categories').select('id').eq('slug', category).maybeSingle();
+      if (cat) query = query.eq('category_id', cat.id);
+    }
+  }
   if (supplier) query = query.eq('supplier_id', supplier);
   if (min_price !== undefined) query = query.gte('price', min_price);
   if (max_price !== undefined) query = query.lte('price', max_price);

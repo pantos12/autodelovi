@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseAdmin } from '@/lib/supabase';
+import { createClient } from '@/lib/supabase-server';
+import ClearCartOnMount from './ClearCartOnMount';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,9 +57,29 @@ async function getOrder(id: string): Promise<OrderRow | null> {
   return data as unknown as OrderRow;
 }
 
+function maskEmail(email: string): string {
+  const [local, domain] = email.split('@');
+  if (!domain) return '***';
+  return local[0] + '***@' + domain;
+}
+
+function maskPhone(phone: string): string {
+  if (phone.length <= 4) return '***';
+  return '***' + phone.slice(-4);
+}
+
 export default async function OrderPage({ params }: { params: { id: string } }) {
   const order = await getOrder(params.id);
   if (!order) notFound();
+
+  let isOwner = false;
+  try {
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.email && user.email.toLowerCase() === order.buyer_email.toLowerCase()) {
+      isOwner = true;
+    }
+  } catch {}
 
   const paid = order.status === 'paid';
   const currency = order.currency || 'RSD';
@@ -65,6 +87,7 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
 
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh', fontFamily: 'Inter, "Helvetica Neue", sans-serif' }}>
+      <ClearCartOnMount />
       <div style={{ maxWidth: '900px', margin: '0 auto', padding: '32px 16px' }}>
         <div style={{ marginBottom: '24px' }}>
           <Link href="/marketplace" style={{ color: '#aaa', fontSize: '13px', textDecoration: 'none' }}>← Nazad na marketplace</Link>
@@ -100,20 +123,20 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', fontSize: '13px' }}>
             <div>
               <div style={{ color: '#888', marginBottom: '2px' }}>Ime i prezime</div>
-              <div style={{ color: '#fff' }}>{order.buyer_name}</div>
+              <div style={{ color: '#fff' }}>{isOwner ? order.buyer_name : order.buyer_name.split(' ')[0]}</div>
             </div>
             <div>
               <div style={{ color: '#888', marginBottom: '2px' }}>Email</div>
-              <div style={{ color: '#fff' }}>{order.buyer_email}</div>
+              <div style={{ color: '#fff' }}>{isOwner ? order.buyer_email : maskEmail(order.buyer_email)}</div>
             </div>
             {order.buyer_phone && (
               <div>
                 <div style={{ color: '#888', marginBottom: '2px' }}>Telefon</div>
-                <div style={{ color: '#fff' }}>{order.buyer_phone}</div>
+                <div style={{ color: '#fff' }}>{isOwner ? order.buyer_phone : maskPhone(order.buyer_phone)}</div>
               </div>
             )}
           </div>
-          {(order.shipping_address || order.shipping_city) && (
+          {isOwner && (order.shipping_address || order.shipping_city) && (
             <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #2a2b2f' }}>
               <div style={{ color: '#888', fontSize: '13px', marginBottom: '4px' }}>Adresa za dostavu</div>
               <div style={{ color: '#fff', fontSize: '14px' }}>
