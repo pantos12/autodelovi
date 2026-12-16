@@ -46,6 +46,7 @@ export async function GET(
     if (cached?.decoded_at) {
       const age = Date.now() - new Date(cached.decoded_at).getTime();
       if (age < CACHE_MAX_AGE_MS) {
+        const remainingSec = Math.max(1, Math.round((CACHE_MAX_AGE_MS - age) / 1000));
         return NextResponse.json({
           vin,
           make: cached.make ?? null,
@@ -53,6 +54,8 @@ export async function GET(
           model_year: cached.model_year ?? null,
           source: cached.source ?? SOURCE,
           cached: true,
+        }, {
+          headers: { 'Cache-Control': `public, s-maxage=${remainingSec}, stale-while-revalidate=3600` },
         });
       }
     }

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import NavBar from './components/NavBar';
 import CartProvider from './components/CartProvider';
+import SkipToContent from './components/SkipToContent';
 
 export const metadata: Metadata = {
   title: {
@@ -41,9 +42,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body style={{ margin: 0, background: '#0c0d0f', fontFamily: "'Inter', 'Helvetica Neue', sans-serif" }}>
+        <SkipToContent />
         <CartProvider>
           <NavBar />
-          {children}
+          <main id="main-content">{children}</main>
         </CartProvider>
       </body>
     </html>
