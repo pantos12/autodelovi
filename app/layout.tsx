@@ -49,9 +49,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="sr" className={inter.variable}>
       <body style={{ margin: 0, background: '#0c0d0f', fontFamily: 'var(--font-inter), Inter, "Helvetica Neue", sans-serif' }}>
+        <a href="#main-content" className="skip-to-content">
+          Preskoči na sadržaj
+        </a>
         <CartProvider>
           <NavBar />
-          {children}
+          <main id="main-content">{children}</main>
         </CartProvider>
       </body>
     </html>

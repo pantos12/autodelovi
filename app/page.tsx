@@ -1,8 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import type { Metadata } from 'next';
 import { vehicleMakes, getModels, getEngines, getYears } from './lib/data';
 
 export default function Home() {
@@ -12,6 +11,14 @@ export default function Home() {
   const [year, setYear] = useState('');
   const [engine, setEngine] = useState('');
   const [textSearch, setTextSearch] = useState('');
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    fetch('/api/categories/counts')
+      .then(r => r.json())
+      .then(d => setCategoryCounts(d.counts || {}))
+      .catch(() => {});
+  }, []);
 
   const models = getModels(make);
   const engines = getEngines(make, model);
@@ -64,7 +71,7 @@ export default function Home() {
         <div style={{ position: 'fixed', inset: 0, background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(249,55,44,0.12) 0%, transparent 70%)', pointerEvents: 'none', zIndex: 0 }} />
 
         {/* HERO */}
-        <main className="hero-pad" style={{ position: 'relative', zIndex: 5, maxWidth: '900px', margin: '0 auto', padding: '80px 24px 60px' }}>
+        <div className="hero-pad" style={{ position: 'relative', zIndex: 5, maxWidth: '900px', margin: '0 auto', padding: '80px 24px 60px' }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(249,55,44,0.1)', border: '1px solid rgba(249,55,44,0.25)', borderRadius: '20px', padding: '6px 16px', marginBottom: '32px' }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#f9372c', display: 'inline-block' }} />
             <span style={{ fontSize: '12px', fontWeight: 600, letterSpacing: '1.5px', color: '#f9372c', textTransform: 'uppercase' }}>Premium Marketplace</span>
@@ -120,7 +127,7 @@ export default function Home() {
               </button>
             </div>
           </div>
-        </main>
+        </div>
 
         {/* FEATURES */}
         <section className="section-pad" style={{ position: 'relative', zIndex: 5, maxWidth: '900px', margin: '0 auto', padding: '0 24px 60px' }}>
@@ -144,21 +151,24 @@ export default function Home() {
           <h2 style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '2px', color: 'rgba(255,255,255,0.35)', textTransform: 'uppercase', marginBottom: '20px' }}>KATEGORIJE</h2>
           <div className="categories-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: '12px' }}>
             {[
-              { slug: 'motor', label: 'MOTOR', icon: '⚙️', count: '1,240', large: true },
-              { slug: 'kocnice', label: 'KOCNICE', icon: '🛞', count: '840', large: false },
-              { slug: 'elektronika', label: 'ELEKTRONIKA', icon: '⚡', count: '960', large: false },
-              { slug: 'karoserija', label: 'KAROSERIJA', icon: '🚗', count: '1,100', large: false },
-            ].map(cat => (
-              <Link href={'/categories/' + cat.slug} key={cat.slug} style={{ textDecoration: 'none' }}>
-                <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: cat.large ? '28px' : '24px', cursor: 'pointer', height: '100%', transition: 'border-color 0.2s' }}
-                  onMouseEnter={e => ((e.currentTarget as HTMLElement).style.borderColor = 'rgba(249,55,44,0.4)')}
-                  onMouseLeave={e => ((e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)')}>
-                  <div style={{ fontSize: cat.large ? '28px' : '22px', marginBottom: '10px' }}>{cat.icon}</div>
-                  <div style={{ fontWeight: 700, fontSize: cat.large ? '16px' : '13px', marginBottom: '6px' }}>{cat.label}</div>
-                  <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>{cat.count} delova</div>
-                </div>
-              </Link>
-            ))}
+              { slug: 'motor', label: 'MOTOR', icon: '⚙️', large: true },
+              { slug: 'kocnice', label: 'KOCNICE', icon: '🛞', large: false },
+              { slug: 'elektronika', label: 'ELEKTRONIKA', icon: '⚡', large: false },
+              { slug: 'karoserija', label: 'KAROSERIJA', icon: '🚗', large: false },
+            ].map(cat => {
+              const count = categoryCounts[cat.slug];
+              return (
+                <Link href={'/categories/' + cat.slug} key={cat.slug} style={{ textDecoration: 'none' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: cat.large ? '28px' : '24px', cursor: 'pointer', height: '100%', transition: 'border-color 0.2s' }}
+                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.borderColor = 'rgba(249,55,44,0.4)')}
+                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.08)')}>
+                    <div style={{ fontSize: cat.large ? '28px' : '22px', marginBottom: '10px' }}>{cat.icon}</div>
+                    <div style={{ fontWeight: 700, fontSize: cat.large ? '16px' : '13px', marginBottom: '6px' }}>{cat.label}</div>
+                    <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)' }}>{count != null ? `${count.toLocaleString('sr-RS')} delova` : ''}</div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
