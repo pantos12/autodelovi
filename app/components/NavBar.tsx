@@ -22,6 +22,7 @@ export default function NavBar() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const desktopSearchRef = useRef<HTMLInputElement>(null);
   const { cartCount } = useCart();
 
   useEffect(() => {
@@ -53,6 +54,22 @@ export default function NavBar() {
     if (searchOpen && searchRef.current) searchRef.current.focus();
   }, [searchOpen]);
 
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        if (window.innerWidth > 768) {
+          desktopSearchRef.current?.focus();
+        } else {
+          setMenuOpen(true);
+          setSearchOpen(true);
+        }
+      }
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   return (
     <>
       <style>{`
@@ -74,14 +91,16 @@ export default function NavBar() {
 
         {/* Desktop search */}
         <form onSubmit={handleSearch} className="nav-search-desktop" style={{ display: 'flex', flex: 1, maxWidth: '360px' }}>
-          <div style={{ display: 'flex', width: '100%', background: '#1a1b1f', borderRadius: '8px', border: '1px solid #333', overflow: 'hidden' }}>
+          <div style={{ display: 'flex', width: '100%', background: '#1a1b1f', borderRadius: '8px', border: '1px solid #333', overflow: 'hidden', alignItems: 'center' }}>
             <input
+              ref={desktopSearchRef}
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Pretrazi delove..."
               style={{ flex: 1, padding: '8px 12px', background: 'transparent', border: 'none', color: '#fff', fontSize: '13px', outline: 'none' }}
             />
+            <kbd style={{ padding: '2px 6px', background: '#252629', borderRadius: '4px', color: '#666', fontSize: '11px', fontFamily: 'inherit', marginRight: '4px', border: '1px solid #333', lineHeight: 1, flexShrink: 0, pointerEvents: 'none' }}>⌘K</kbd>
             <button type="submit" style={{ padding: '8px 14px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: '14px', flexShrink: 0 }}>
               🔍
             </button>
