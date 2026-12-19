@@ -51,7 +51,40 @@ export default async function PartDetail({ params }: { params: { id: string } })
     { label: 'Dobavljač', value: part.supplier?.name },
   ].filter(s => s.value);
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: part.name_sr || part.name,
+    description: part.description_sr || part.description || `${part.name_sr || part.name} — ${part.brand}`,
+    sku: part.part_number,
+    ...(part.oem_number && { mpn: part.oem_number }),
+    brand: { '@type': 'Brand', name: part.brand },
+    image: part.images?.[0] || `https://autodelovi.sale/images/part-placeholder.svg`,
+    url: `https://autodelovi.sale/parts/${part.slug || part.id}`,
+    offers: {
+      '@type': 'Offer',
+      price: part.price,
+      priceCurrency: 'RSD',
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+      url: `https://autodelovi.sale/parts/${part.slug || part.id}`,
+      ...(part.supplier && { seller: { '@type': 'Organization', name: part.supplier.name } }),
+    },
+    ...(part.compatible_vehicles?.length && {
+      isRelatedTo: part.compatible_vehicles.map((v) => ({
+        '@type': 'Car',
+        brand: { '@type': 'Brand', name: v.make },
+        model: v.model,
+        ...(v.year_from && { vehicleModelDate: String(v.year_from) }),
+      })),
+    }),
+  };
+
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
       <style>{`
         @media (max-width: 900px) {
@@ -202,5 +235,6 @@ export default async function PartDetail({ params }: { params: { id: string } })
         )}
       </div>
     </div>
+    </>
   );
 }
