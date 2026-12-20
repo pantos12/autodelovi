@@ -209,10 +209,81 @@ function MarketplaceContent() {
     return out;
   }
 
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
   return (
     <div style={s.page}>
-      <div style={s.container}>
-        <div style={s.sidebar}>
+      <style>{`
+        @media (max-width: 768px) {
+          .mp-container { grid-template-columns: 1fr !important; }
+          .mp-sidebar { display: none !important; }
+          .mp-sidebar-mobile { display: block !important; }
+          .mp-sidebar-overlay { display: block !important; }
+        }
+        @media (min-width: 769px) {
+          .mp-sidebar-mobile { display: none !important; }
+          .mp-filter-toggle { display: none !important; }
+          .mp-sidebar-overlay { display: none !important; }
+        }
+      `}</style>
+
+      {/* Mobile filter toggle */}
+      <div className="mp-filter-toggle" style={{ padding: '12px 16px', display: 'none' }}>
+        <button onClick={() => setSidebarOpen(!sidebarOpen)} style={{ width: '100%', padding: '10px 16px', background: '#1a1b1f', border: '1px solid #333', borderRadius: '8px', color: '#fff', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          <span>Filteri</span>
+          <span style={{ fontSize: '12px', color: '#aaa' }}>{sidebarOpen ? '▲' : '▼'}</span>
+        </button>
+      </div>
+
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <div className="mp-sidebar-mobile" style={{ display: 'none', padding: '0 16px 16px' }}>
+          <div style={{ background: '#1a1b1f', borderRadius: '12px', padding: '20px', border: '1px solid #333' }}>
+            <form onSubmit={handleSearch} style={{ marginBottom: '20px' }}>
+              <label style={s.label}>Pretraga</label>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <input type="text" value={searchInput} onChange={e => setSearchInput(e.target.value)} placeholder="Naziv, broj dela, brend..." style={{ ...s.select, flex: 1, padding: '8px 12px' }} />
+                <button type="submit" style={{ padding: '8px 12px', background: '#f9372c', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '14px', flexShrink: 0 }}>Trazi</button>
+              </div>
+              {searchQuery && (
+                <button type="button" onClick={clearSearch} style={{ marginTop: '8px', background: 'none', border: 'none', color: '#f9372c', fontSize: '12px', cursor: 'pointer', padding: 0 }}>
+                  Obriši pretragu
+                </button>
+              )}
+            </form>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+              <div>
+                <label style={s.label}>Marka</label>
+                <select style={s.select} value={filterMake} onChange={e => setFilterMake(e.target.value)}>
+                  <option value="">Sve</option>
+                  {['Volkswagen','BMW','Mercedes','Audi','Opel','Renault','Peugeot','Fiat','Toyota','Ford','Skoda','Seat'].map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={s.label}>Kategorija</label>
+                <select style={s.select} value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
+                  <option value="">Sve</option>
+                  {STATIC_CATEGORIES.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+                </select>
+              </div>
+            </div>
+            <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ddd', fontSize: '13px', cursor: 'pointer' }}>
+                <input type="checkbox" checked={filterInStock} onChange={e => setFilterInStock(e.target.checked)} style={{ accentColor: '#f9372c' }} /> Na stanju
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ddd', fontSize: '13px', cursor: 'pointer' }}>
+                <input type="checkbox" checked={availOnly} onChange={e => setAvailOnly(e.target.checked)} style={{ accentColor: '#f9372c' }} /> Dostupno
+              </label>
+              <button onClick={() => { setFilterMake(''); setFilterCategory(''); setFilterInStock(false); setAvailOnly(false); clearSearch(); setSidebarOpen(false); }} style={{ marginLeft: 'auto', padding: '6px 12px', background: '#333', border: 'none', borderRadius: '6px', color: '#fff', cursor: 'pointer', fontSize: '12px' }}>
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="mp-container" style={s.container}>
+        <div className="mp-sidebar" style={s.sidebar}>
           <form onSubmit={handleSearch} style={{ marginBottom: '20px' }}>
             <label style={s.label}>Pretraga</label>
             <div style={{ display: 'flex', gap: '6px' }}>
@@ -246,7 +317,7 @@ function MarketplaceContent() {
                   name="avail"
                   checked={!availOnly}
                   onChange={() => setAvailOnly(false)}
-                  style={{ accentColor: '#ff4d00' }}
+                  style={{ accentColor: '#f9372c' }}
                 />
                 Sve ponude
               </label>
@@ -256,7 +327,7 @@ function MarketplaceContent() {
                   name="avail"
                   checked={availOnly}
                   onChange={() => setAvailOnly(true)}
-                  style={{ accentColor: '#ff4d00' }}
+                  style={{ accentColor: '#f9372c' }}
                 />
                 Samo dostupno (🟢 + 🟡)
               </label>
@@ -280,7 +351,7 @@ function MarketplaceContent() {
             </select>
           </div>
           <div style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <input type="checkbox" id="instock" checked={filterInStock} onChange={e => setFilterInStock(e.target.checked)} style={{ accentColor: '#ff4d00' }} />
+            <input type="checkbox" id="instock" checked={filterInStock} onChange={e => setFilterInStock(e.target.checked)} style={{ accentColor: '#f9372c' }} />
             <label htmlFor="instock" style={{ color: '#aaa', fontSize: '13px', cursor: 'pointer' }}>Samo na stanju</label>
           </div>
           <button onClick={() => { setFilterMake(''); setFilterCategory(''); setFilterInStock(false); setAvailOnly(false); clearSearch(); }} style={{ width: '100%', padding: '8px', background: '#333', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px' }}>
@@ -299,7 +370,7 @@ function MarketplaceContent() {
                 <option value="newest">Najnovije</option>
               </select>
               {compareList.length > 0 && (
-                <button onClick={() => router.push('/comparison?ids=' + compareList.join(','))} style={{ padding: '8px 16px', background: '#ff4d00', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px' }}>
+                <button onClick={() => router.push('/comparison?ids=' + compareList.join(','))} style={{ padding: '8px 16px', background: '#f9372c', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px' }}>
                   Poredi ({compareList.length})
                 </button>
               )}
@@ -320,7 +391,7 @@ function MarketplaceContent() {
                 const band = bandForPart(part);
                 const priority = idx < 4;
                 return (
-                  <div key={part.id} style={{ ...s.card, border: compareList.includes(part.id) ? '2px solid #ff4d00' : '2px solid transparent' }}>
+                  <div key={part.id} style={{ ...s.card, border: compareList.includes(part.id) ? '2px solid #f9372c' : '2px solid transparent' }}>
                     <div style={{ position: 'relative', background: '#252629', height: '140px', overflow: 'hidden' }}>
                       <SmartImage src={part.images?.[0]} alt={part.name} priority={priority} />
                       <BandBadge band={band} />
@@ -328,7 +399,7 @@ function MarketplaceContent() {
                     <div style={{ padding: '12px' }}>
                       {vehicle && <p style={{ color: '#aaa', fontSize: '11px', marginBottom: '4px' }}>{vehicle.make} {vehicle.model}</p>}
                       <h3 style={{ color: '#fff', fontSize: '14px', marginBottom: '8px', lineHeight: '1.3' }}>{part.name_sr || part.name}</h3>
-                      <p style={{ color: '#ff4d00', fontSize: '18px', fontWeight: 700, marginBottom: '8px' }}>{part.price?.toLocaleString('sr-RS')} RSD</p>
+                      <p style={{ color: '#f9372c', fontSize: '18px', fontWeight: 700, marginBottom: '8px' }}>{part.price?.toLocaleString('sr-RS')} RSD</p>
                       <p style={{ color: inStock ? '#22c55e' : '#ef4444', fontSize: '12px', marginBottom: '10px' }}>{inStock ? 'Na stanju' : 'Nema na stanju'}</p>
 
                       <div style={{ marginBottom: '6px' }}>
@@ -353,7 +424,7 @@ function MarketplaceContent() {
 
                       <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
                         <Link href={partUrl} style={{ flex: 1, padding: '8px', background: '#333', borderRadius: '8px', color: '#fff', textDecoration: 'none', textAlign: 'center', fontSize: '13px' }}>Detalji</Link>
-                        <button onClick={() => toggleCompare(part.id)} style={{ padding: '8px', background: compareList.includes(part.id) ? '#ff4d00' : '#333', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px' }}>≈</button>
+                        <button onClick={() => toggleCompare(part.id)} style={{ padding: '8px', background: compareList.includes(part.id) ? '#f9372c' : '#333', border: 'none', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px' }}>≈</button>
                       </div>
 
                       <p style={{ color: '#666', fontSize: '10px', marginTop: '8px' }}>
@@ -404,7 +475,7 @@ function MarketplaceContent() {
                   onClick={() => setPage(n)}
                   style={{
                     padding: '8px 12px',
-                    background: n === page ? '#ff4d00' : '#252629',
+                    background: n === page ? '#f9372c' : '#252629',
                     border: '1px solid #333',
                     borderRadius: '8px',
                     color: '#fff',
