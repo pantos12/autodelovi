@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { supabaseAdmin } from '@/lib/supabase';
 
@@ -65,6 +66,13 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
 
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh', fontFamily: 'Inter, "Helvetica Neue", sans-serif' }}>
+      <style>{`
+        @media (max-width: 600px) {
+          .order-header-row { flex-direction: column !important; }
+          .order-item-row { flex-direction: column !important; align-items: flex-start !important; }
+          .order-item-price { text-align: left !important; margin-top: 4px; }
+        }
+      `}</style>
       <div style={{ maxWidth: '900px', margin: '0 auto', padding: '32px 16px' }}>
         <div style={{ marginBottom: '24px' }}>
           <Link href="/marketplace" style={{ color: '#aaa', fontSize: '13px', textDecoration: 'none' }}>← Nazad na marketplace</Link>
@@ -72,7 +80,7 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
 
         {/* Header card */}
         <div style={{ background: '#1a1b1f', borderRadius: '12px', padding: '24px', border: '1px solid #2a2b2f', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
+          <div className="order-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
             <div>
               <div style={{ color: '#aaa', fontSize: '13px', marginBottom: '4px' }}>Broj porudžbine</div>
               <h1 style={{ color: '#fff', fontSize: '24px', fontWeight: 800, margin: 0 }}>{order.order_number}</h1>
@@ -136,12 +144,15 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
           <h2 style={{ color: '#fff', fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Stavke</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {items.map(item => (
-              <div key={item.id} style={{ display: 'flex', gap: '14px', alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid #2a2b2f' }}>
-                <div style={{ width: '56px', height: '56px', borderRadius: '8px', background: '#252629', flexShrink: 0, overflow: 'hidden' }}>
-                  {item.image_url
-                    ? <img src={item.image_url} alt={item.part_name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                    : <img src="/images/part-placeholder.svg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  }
+              <div key={item.id} className="order-item-row" style={{ display: 'flex', gap: '14px', alignItems: 'center', paddingBottom: '12px', borderBottom: '1px solid #2a2b2f' }}>
+                <div style={{ width: '56px', height: '56px', borderRadius: '8px', background: '#252629', flexShrink: 0, overflow: 'hidden', position: 'relative' }}>
+                  <Image
+                    src={item.image_url || '/images/part-placeholder.svg'}
+                    alt={item.image_url ? item.part_name : ''}
+                    fill
+                    sizes="56px"
+                    style={{ objectFit: 'cover' }}
+                  />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ color: '#fff', fontSize: '14px', fontWeight: 600, marginBottom: '2px' }}>{item.part_name}</div>
@@ -150,7 +161,7 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
                   </div>
                   {item.supplier_name && <div style={{ color: '#888', fontSize: '11px', marginTop: '2px' }}>Dobavljač: {item.supplier_name}</div>}
                 </div>
-                <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                <div className="order-item-price" style={{ textAlign: 'right', flexShrink: 0 }}>
                   <div style={{ color: '#aaa', fontSize: '12px' }}>{item.quantity} × {item.unit_price.toLocaleString('sr-RS')} {currency}</div>
                   <div style={{ color: '#fff', fontSize: '15px', fontWeight: 700, marginTop: '2px' }}>
                     {item.line_total.toLocaleString('sr-RS')} {currency}

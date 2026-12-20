@@ -81,7 +81,6 @@ function SmartImage({
       priority={!!priority}
       loading={priority ? undefined : 'lazy'}
       onError={() => setErrored(true)}
-      unoptimized
     />
   );
 }
@@ -229,9 +228,9 @@ function MarketplaceContent() {
 
       {/* Mobile filter toggle */}
       <div className="mp-filter-toggle" style={{ padding: '12px 16px', display: 'none' }}>
-        <button onClick={() => setSidebarOpen(!sidebarOpen)} style={{ width: '100%', padding: '10px 16px', background: '#1a1b1f', border: '1px solid #333', borderRadius: '8px', color: '#fff', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+        <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-expanded={sidebarOpen} aria-label="Prikaži filtere" style={{ width: '100%', padding: '10px 16px', background: '#1a1b1f', border: '1px solid #333', borderRadius: '8px', color: '#fff', fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
           <span>Filteri</span>
-          <span style={{ fontSize: '12px', color: '#aaa' }}>{sidebarOpen ? '▲' : '▼'}</span>
+          <span aria-hidden="true" style={{ fontSize: '12px', color: '#aaa' }}>{sidebarOpen ? '▲' : '▼'}</span>
         </button>
       </div>
 
@@ -473,6 +472,8 @@ function MarketplaceContent() {
                 <button
                   key={n}
                   onClick={() => setPage(n)}
+                  aria-label={`Strana ${n}`}
+                  aria-current={n === page ? 'page' : undefined}
                   style={{
                     padding: '8px 12px',
                     background: n === page ? '#f9372c' : '#252629',
