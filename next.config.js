@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'standalone',
+  poweredByHeader: false,
   // These packages use runtime dynamic require() that webpack can't analyze.
   // Mark them as external so Next.js leaves them untouched in the server bundle.
   experimental: {
