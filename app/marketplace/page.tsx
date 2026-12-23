@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -114,7 +114,20 @@ function MarketplaceContent() {
     }
   }, [searchParams]);
 
+  const filtersRef = React.useRef({ filterMake, filterCategory, filterInStock, sortBy, searchQuery });
+
   useEffect(() => {
+    const prev = filtersRef.current;
+    const filtersChanged = prev.filterMake !== filterMake || prev.filterCategory !== filterCategory || prev.filterInStock !== filterInStock || prev.sortBy !== sortBy || prev.searchQuery !== searchQuery;
+    filtersRef.current = { filterMake, filterCategory, filterInStock, sortBy, searchQuery };
+
+    const effectivePage = filtersChanged ? 1 : page;
+    if (filtersChanged && page !== 1) {
+      setPage(1);
+      return;
+    }
+
+    const controller = new AbortController();
     const load = async () => {
       setLoading(true);
       try {
@@ -124,8 +137,8 @@ function MarketplaceContent() {
           if (filterCategory) params.set('category', filterCategory);
           if (filterInStock) params.set('in_stock', 'true');
           params.set('per_page', String(PER_PAGE));
-          params.set('page', String(page));
-          const res = await fetch(`/api/search?${params}`);
+          params.set('page', String(effectivePage));
+          const res = await fetch(`/api/search?${params}`, { signal: controller.signal });
           const json = await res.json();
           setParts(json.data || []);
           setTotal(json.meta?.total || json.data?.length || 0);
@@ -136,25 +149,21 @@ function MarketplaceContent() {
           if (filterInStock) params.set('in_stock', 'true');
           params.set('sort', sortBy);
           params.set('per_page', String(PER_PAGE));
-          params.set('page', String(page));
-          const res = await fetch(`/api/parts?${params}`);
+          params.set('page', String(effectivePage));
+          const res = await fetch(`/api/parts?${params}`, { signal: controller.signal });
           const json = await res.json();
           setParts(json.data || []);
           setTotal(json.meta?.total || json.data?.length || 0);
         }
-      } catch {
-        setParts([]);
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') setParts([]);
       } finally {
         setLoading(false);
       }
     };
     load();
+    return () => controller.abort();
   }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery, page]);
-
-  // Reset to page 1 when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [filterMake, filterCategory, filterInStock, sortBy, searchQuery]);
 
   // Persist ?avail=1
   useEffect(() => {
