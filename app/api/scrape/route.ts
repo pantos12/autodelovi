@@ -9,7 +9,9 @@ export const maxDuration = 300;
 function isAuthorized(request: NextRequest): boolean {
   const token = request.headers.get('Authorization')?.replace('Bearer ', '');
   const cronSecret = request.headers.get('x-cron-secret');
-  return token === process.env.SCRAPE_API_SECRET || cronSecret === process.env.CRON_SECRET;
+  // Compare only when the secret is set: undefined === undefined would let anyone in.
+  const { SCRAPE_API_SECRET, CRON_SECRET } = process.env;
+  return (!!SCRAPE_API_SECRET && token === SCRAPE_API_SECRET) || (!!CRON_SECRET && cronSecret === CRON_SECRET);
 }
 
 export async function POST(request: NextRequest) {
