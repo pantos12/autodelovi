@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Part, Category, Supplier, PriceRecord, ScrapingJob, NormalizedPart, PriceAlert, Offer } from './types';
 import { computeBand, type Band } from './confidence';
+import { searchWords, ilikeFilters } from './search-term';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co';
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder';
@@ -33,7 +34,13 @@ export async function getParts(params: {
     .select(`*, category:categories(*), supplier:suppliers(id,name,slug,city,is_verified,logo_url)`, { count: 'exact' })
     .eq('status', 'active');
 
-  if (q) query = query.or(`name.ilike.%${q}%,name_sr.ilike.%${q}%,part_number.ilike.%${q}%,oem_number.ilike.%${q}%,brand.ilike.%${q}%`);
+  if (q) {
+    const words = searchWords(q);
+    if (words.length === 0) return { parts: [] as Part[], total: 0, page, per_page, total_pages: 0 };
+    for (const filter of ilikeFilters(words, ['name', 'name_sr', 'part_number', 'oem_number', 'brand'])) {
+      query = query.or(filter);
+    }
+  }
   if (category) query = query.eq('category_id', category);
   if (supplier) query = query.eq('supplier_id', supplier);
   if (min_price !== undefined) query = query.gte('price', min_price);

@@ -73,8 +73,8 @@ function validateBody(body: unknown): CheckoutBody | string {
     if (!raw || typeof raw !== 'object') return 'Invalid item';
     const it = raw as Record<string, unknown>;
     if (typeof it.part_id !== 'string' || !it.part_id) return 'item.part_id is required';
-    if (typeof it.quantity !== 'number' || !Number.isFinite(it.quantity) || it.quantity <= 0) {
-      return 'item.quantity must be a positive number';
+    if (typeof it.quantity !== 'number' || !Number.isInteger(it.quantity) || it.quantity <= 0) {
+      return 'item.quantity must be a positive whole number';
     }
   }
   if (!b.buyer || typeof b.buyer !== 'object') return 'buyer is required';
@@ -260,7 +260,7 @@ export async function POST(request: NextRequest) {
         mode: 'payment',
         line_items,
         customer_email: buyer.email,
-        success_url: `${origin}/order/{CHECKOUT_SESSION_ID}?status=success&order_id=${orderRow.id}`,
+        success_url: `${origin}/order/${orderRow.id}?status=success`,
         cancel_url: `${origin}/checkout?cancelled=1`,
         metadata: {
           order_id: orderRow.id,

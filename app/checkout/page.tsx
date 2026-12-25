@@ -16,7 +16,7 @@ interface BuyerForm {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, count } = useCart();
+  const { items, subtotal, count, ready } = useCart();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<BuyerForm>({
@@ -35,10 +35,11 @@ export default function CheckoutPage() {
   const total = subtotal + shipping;
 
   useEffect(() => {
-    if (items && items.length === 0) {
+    // Wait for the saved cart, or a reload or a return from Stripe looks empty
+    if (ready && items.length === 0) {
       router.replace('/cart');
     }
-  }, [items, router]);
+  }, [ready, items, router]);
 
   function update<K extends keyof BuyerForm>(key: K, value: BuyerForm[K]) {
     setForm(prev => ({ ...prev, [key]: value }));
@@ -90,7 +91,7 @@ export default function CheckoutPage() {
   if (!items || items.length === 0) {
     return (
       <div style={{ background: '#0c0d0f', minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#aaa', fontFamily: 'Inter, "Helvetica Neue", sans-serif' }}>
-        Preusmeravanje...
+        {ready ? 'Preusmeravanje...' : 'Učitavanje...'}
       </div>
     );
   }

@@ -13,6 +13,8 @@ import {
 export type { CartItem };
 
 interface CartContextType {
+  // False until the saved cart has been read from the browser
+  ready: boolean;
   // New spec
   items: CartItem[];
   count: number;
@@ -43,6 +45,7 @@ export function useCart(): CartContextType {
 
 export default function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
   const [totals, setTotals] = useState<{ subtotal: number; count: number; currency: string }>({
     subtotal: 0,
     count: 0,
@@ -57,6 +60,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     refresh();
+    setReady(true);
     const handler = () => refresh();
     window.addEventListener('cart:updated', handler);
     // also react to other tabs via storage
@@ -87,6 +91,7 @@ export default function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value: CartContextType = {
+    ready,
     items,
     count: totals.count,
     subtotal: totals.subtotal,
