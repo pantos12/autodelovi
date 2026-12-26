@@ -96,6 +96,7 @@ export default function NavBar() {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Pretrazi delove..."
+              aria-label="Pretraga delova"
               style={{ flex: 1, padding: '8px 12px', background: 'transparent', border: 'none', color: '#fff', fontSize: '13px', outline: 'none' }}
             />
             <button type="submit" style={{ padding: '8px 14px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: '14px', flexShrink: 0 }}>
@@ -174,6 +175,7 @@ export default function NavBar() {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Pretrazi delove..."
+              aria-label="Pretraga delova"
               style={{ flex: 1, padding: '10px 12px', background: 'transparent', border: 'none', color: '#fff', fontSize: '14px', outline: 'none' }}
             />
             <button type="submit" style={{ padding: '10px 14px', background: 'transparent', border: 'none', color: '#888', cursor: 'pointer', fontSize: '16px' }}>

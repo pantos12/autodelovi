@@ -53,7 +53,7 @@ export async function GET(
           model_year: cached.model_year ?? null,
           source: cached.source ?? SOURCE,
           cached: true,
-        });
+        }, { headers: { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' } });
       }
     }
   } catch {
@@ -113,6 +113,8 @@ export async function GET(
     // ignore cache write errors
   }
 
+  const cacheHeaders = { 'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800' };
+
   if (!vpicOk) {
     return NextResponse.json({
       vin,
@@ -122,7 +124,7 @@ export async function GET(
       source: SOURCE,
       cached: false,
       error: 'vPIC unavailable',
-    });
+    }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } });
   }
 
   return NextResponse.json({
@@ -132,5 +134,5 @@ export async function GET(
     model_year: modelYear,
     source: SOURCE,
     cached: false,
-  });
+  }, { headers: cacheHeaders });
 }
