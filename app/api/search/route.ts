@@ -23,12 +23,14 @@ export async function GET(request: NextRequest) {
     });
 
     if (error) {
-      const { data: fb, count } = await supabase
+      const safeQ = q.replace(/[%_\\]/g, c => '\\' + c);
+      const pattern = `%${safeQ}%`;
+      let fallback = supabase
         .from('parts_v2')
         .select('id,slug,name,brand,part_number,price,price_eur,stock_quantity,images,category_id,supplier_id', { count: 'exact' })
-        .or(`name.ilike.%${q}%,part_number.ilike.%${q}%,brand.ilike.%${q}%`)
-        .in('status', ['active','out_of_stock'])
-        .range((page-1)*perPage, page*perPage-1);
+        .in('status', ['active','out_of_stock']);
+      fallback = fallback.or(`name.ilike.${pattern},part_number.ilike.${pattern},brand.ilike.${pattern}`);
+      const { data: fb, count } = await fallback.range((page-1)*perPage, page*perPage-1);
       return NextResponse.json({ data: fb ?? [], meta: { total: count ?? 0, page, per_page: perPage } });
     }
 
