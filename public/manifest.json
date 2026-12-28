@@ -1,0 +1,16 @@
+{
+  "name": "AutoDelovi.sale",
+  "short_name": "AutoDelovi",
+  "description": "Premium marketplace za auto delove u Srbiji",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0d0f",
+  "theme_color": "#0c0d0f",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "any",
+      "type": "image/x-icon"
+    }
+  ]
+}

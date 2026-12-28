@@ -6,7 +6,7 @@ import { getPartBySlug, getPartById, getRelatedParts } from '@/lib/supabase';
 import type { Part } from '@/lib/types';
 import AddToCartButton from '@/app/components/AddToCartButton';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 async function fetchPart(id: string): Promise<Part | null> {
   // Try slug first, then UUID
@@ -54,6 +54,12 @@ export default async function PartDetail({ params }: { params: { id: string } })
   return (
     <div style={{ background: '#0c0d0f', minHeight: '100vh' }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px' }}>
+        <style>{`
+          @media (max-width: 900px) {
+            .part-detail-grid { grid-template-columns: 1fr !important; }
+            .part-detail-buy-card { position: static !important; }
+          }
+        `}</style>
         {/* Breadcrumb */}
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '24px', fontSize: '14px' }}>
           <Link href="/" style={{ color: '#aaa', textDecoration: 'none' }}>Početna</Link>
@@ -69,7 +75,7 @@ export default async function PartDetail({ params }: { params: { id: string } })
           <span style={{ color: '#fff' }}>{part.name_sr || part.name}</span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '32px', alignItems: 'start' }}>
+        <div className="part-detail-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '32px', alignItems: 'start' }}>
           {/* Left column */}
           <div>
             {/* Image */}
@@ -81,7 +87,6 @@ export default async function PartDetail({ params }: { params: { id: string } })
                 sizes="(max-width: 1200px) 100vw, 800px"
                 style={{ objectFit: part.images?.[0] ? 'contain' : 'cover', padding: part.images?.[0] ? '16px' : 0 }}
                 priority
-                unoptimized
               />
             </div>
 
@@ -123,7 +128,7 @@ export default async function PartDetail({ params }: { params: { id: string } })
           </div>
 
           {/* Right: Buy card */}
-          <div style={{ position: 'sticky', top: '80px' }}>
+          <div className="part-detail-buy-card" style={{ position: 'sticky', top: '80px' }}>
             <div style={{ background: '#1a1b1f', borderRadius: '16px', padding: '24px', border: '1px solid #252629' }}>
               <div style={{ fontSize: '32px', fontWeight: 800, color: '#ff4d00', marginBottom: '4px' }}>
                 {part.price.toLocaleString('sr-RS')} RSD
@@ -179,7 +184,6 @@ export default async function PartDetail({ params }: { params: { id: string } })
                         sizes="(max-width: 768px) 50vw, 220px"
                         style={{ objectFit: 'cover' }}
                         loading="lazy"
-                        unoptimized
                       />
                     </div>
                     <div style={{ padding: '12px' }}>
