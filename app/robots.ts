@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/auth/callback', '/order/'],
+        disallow: ['/api/', '/auth/callback', '/order/', '/cart', '/checkout'],
       },
     ],
     sitemap: 'https://autodelovi.sale/sitemap.xml',

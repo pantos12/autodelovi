@@ -1,7 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import NavBar from './components/NavBar';
 import CartProvider from './components/CartProvider';
+
+export const viewport: Viewport = {
+  themeColor: '#0c0d0f',
+};
 
 export const metadata: Metadata = {
   title: {
@@ -13,6 +17,7 @@ export const metadata: Metadata = {
   authors: [{ name: 'AutoDelovi.sale' }],
   creator: 'AutoDelovi.sale',
   metadataBase: new URL('https://autodelovi.sale'),
+  manifest: '/manifest.json',
   openGraph: {
     type: 'website',
     locale: 'sr_RS',
@@ -32,9 +37,27 @@ export const metadata: Metadata = {
   },
 };
 
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'AutoDelovi.sale',
+  url: 'https://autodelovi.sale',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: 'https://autodelovi.sale/marketplace?q={search_term_string}',
+    'query-input': 'required name=search_term_string',
+  },
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sr">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body style={{ margin: 0, background: '#0c0d0f' }}>
         <CartProvider>
           <NavBar />

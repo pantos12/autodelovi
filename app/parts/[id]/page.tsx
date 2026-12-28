@@ -6,7 +6,7 @@ import { getPartBySlug, getPartById, getRelatedParts } from '@/lib/supabase';
 import type { Part } from '@/lib/types';
 import AddToCartButton from '@/app/components/AddToCartButton';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 async function fetchPart(id: string): Promise<Part | null> {
   // Try slug first, then UUID
@@ -87,7 +87,6 @@ export default async function PartDetail({ params }: { params: { id: string } })
                 sizes="(max-width: 1200px) 100vw, 800px"
                 style={{ objectFit: part.images?.[0] ? 'contain' : 'cover', padding: part.images?.[0] ? '16px' : 0 }}
                 priority
-                unoptimized
               />
             </div>
 
@@ -185,7 +184,6 @@ export default async function PartDetail({ params }: { params: { id: string } })
                         sizes="(max-width: 768px) 50vw, 220px"
                         style={{ objectFit: 'cover' }}
                         loading="lazy"
-                        unoptimized
                       />
                     </div>
                     <div style={{ padding: '12px' }}>
