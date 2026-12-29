@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabaseAdmin } from '@/lib/supabase';
+import { verifyOrderToken } from '@/lib/order-token';
 import ClearCartOnMount from './ClearCartOnMount';
 
 export const dynamic = 'force-dynamic';
@@ -56,9 +57,12 @@ async function getOrder(id: string): Promise<OrderRow | null> {
   return data as unknown as OrderRow;
 }
 
-export default async function OrderPage({ params }: { params: { id: string } }) {
+export default async function OrderPage({ params, searchParams }: { params: { id: string }; searchParams: { token?: string } }) {
   const order = await getOrder(params.id);
   if (!order) notFound();
+
+  const token = searchParams.token ?? '';
+  const verified = verifyOrderToken(params.id, token);
 
   const paid = order.status === 'paid';
   const currency = order.currency || 'RSD';
@@ -96,42 +100,49 @@ export default async function OrderPage({ params }: { params: { id: string } }) 
           </div>
         </div>
 
-        {/* Buyer + Shipping */}
-        <div style={{ background: '#1a1b1f', borderRadius: '12px', padding: '24px', border: '1px solid #2a2b2f', marginBottom: '16px' }}>
-          <h2 style={{ color: '#fff', fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Podaci o kupcu</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', fontSize: '13px' }}>
-            <div>
-              <div style={{ color: '#888', marginBottom: '2px' }}>Ime i prezime</div>
-              <div style={{ color: '#fff' }}>{order.buyer_name}</div>
-            </div>
-            <div>
-              <div style={{ color: '#888', marginBottom: '2px' }}>Email</div>
-              <div style={{ color: '#fff' }}>{order.buyer_email}</div>
-            </div>
-            {order.buyer_phone && (
+        {/* Buyer + Shipping (only shown to verified visitors) */}
+        {verified ? (
+          <div style={{ background: '#1a1b1f', borderRadius: '12px', padding: '24px', border: '1px solid #2a2b2f', marginBottom: '16px' }}>
+            <h2 style={{ color: '#fff', fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Podaci o kupcu</h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', fontSize: '13px' }}>
               <div>
-                <div style={{ color: '#888', marginBottom: '2px' }}>Telefon</div>
-                <div style={{ color: '#fff' }}>{order.buyer_phone}</div>
+                <div style={{ color: '#888', marginBottom: '2px' }}>Ime i prezime</div>
+                <div style={{ color: '#fff' }}>{order.buyer_name}</div>
+              </div>
+              <div>
+                <div style={{ color: '#888', marginBottom: '2px' }}>Email</div>
+                <div style={{ color: '#fff' }}>{order.buyer_email}</div>
+              </div>
+              {order.buyer_phone && (
+                <div>
+                  <div style={{ color: '#888', marginBottom: '2px' }}>Telefon</div>
+                  <div style={{ color: '#fff' }}>{order.buyer_phone}</div>
+                </div>
+              )}
+            </div>
+            {(order.shipping_address || order.shipping_city) && (
+              <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #2a2b2f' }}>
+                <div style={{ color: '#888', fontSize: '13px', marginBottom: '4px' }}>Adresa za dostavu</div>
+                <div style={{ color: '#fff', fontSize: '14px' }}>
+                  {order.shipping_address}
+                  {order.shipping_city && <>, {order.shipping_city}</>}
+                  {order.shipping_postal && <> {order.shipping_postal}</>}
+                </div>
+              </div>
+            )}
+            {order.notes && (
+              <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #2a2b2f' }}>
+                <div style={{ color: '#888', fontSize: '13px', marginBottom: '4px' }}>Napomena</div>
+                <div style={{ color: '#fff', fontSize: '13px' }}>{order.notes}</div>
               </div>
             )}
           </div>
-          {(order.shipping_address || order.shipping_city) && (
-            <div style={{ marginTop: '16px', paddingTop: '16px', borderTop: '1px solid #2a2b2f' }}>
-              <div style={{ color: '#888', fontSize: '13px', marginBottom: '4px' }}>Adresa za dostavu</div>
-              <div style={{ color: '#fff', fontSize: '14px' }}>
-                {order.shipping_address}
-                {order.shipping_city && <>, {order.shipping_city}</>}
-                {order.shipping_postal && <> {order.shipping_postal}</>}
-              </div>
-            </div>
-          )}
-          {order.notes && (
-            <div style={{ marginTop: '14px', paddingTop: '14px', borderTop: '1px solid #2a2b2f' }}>
-              <div style={{ color: '#888', fontSize: '13px', marginBottom: '4px' }}>Napomena</div>
-              <div style={{ color: '#fff', fontSize: '13px' }}>{order.notes}</div>
-            </div>
-          )}
-        </div>
+        ) : (
+          <div style={{ background: '#1a1b1f', borderRadius: '12px', padding: '24px', border: '1px solid #2a2b2f', marginBottom: '16px' }}>
+            <h2 style={{ color: '#fff', fontSize: '16px', fontWeight: 700, margin: '0 0 14px' }}>Podaci o kupcu</h2>
+            <p style={{ color: '#888', fontSize: '13px' }}>Podaci o kupcu su dostupni samo kupcu.</p>
+          </div>
+        )}
 
         {/* Items */}
         <div style={{ background: '#1a1b1f', borderRadius: '12px', padding: '24px', border: '1px solid #2a2b2f', marginBottom: '16px' }}>

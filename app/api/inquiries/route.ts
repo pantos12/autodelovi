@@ -4,6 +4,24 @@ import { supabaseAdmin } from '@/lib/supabase';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const rateMap = new Map<string, number[]>();
+const RATE_WINDOW = 60_000;
+const RATE_LIMIT = 5;
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const hits = (rateMap.get(ip) ?? []).filter(t => now - t < RATE_WINDOW);
+  if (hits.length >= RATE_LIMIT) return true;
+  hits.push(now);
+  rateMap.set(ip, hits);
+  if (rateMap.size > 10_000) {
+    for (const [k, v] of rateMap) {
+      if (v.every(t => now - t >= RATE_WINDOW)) rateMap.delete(k);
+    }
+  }
+  return false;
+}
+
 interface InquiryBody {
   part_id?: string;
   merchant_id?: string;
@@ -18,6 +36,8 @@ function bad(error: string, status = 400) {
 }
 
 export async function POST(request: NextRequest) {
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  if (isRateLimited(ip)) return bad('Too many requests. Please try again later.', 429);
   let raw: unknown;
   try {
     raw = await request.json();
