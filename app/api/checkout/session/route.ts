@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { randomBytes } from 'crypto';
+import { randomBytes, createHmac } from 'crypto';
 import Stripe from 'stripe';
 import { supabaseAdmin } from '@/lib/supabase';
 import { stripe, isStripeConfigured } from '@/lib/stripe';
+import { signOrderToken } from '@/lib/order-token';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -207,11 +208,13 @@ export async function POST(request: NextRequest) {
 
     const origin = new URL(request.url).origin;
 
+    const orderToken = signOrderToken(orderRow.id);
+
     // If Stripe is not configured, return pending order (dev fallback)
     if (!isStripeConfigured()) {
       console.warn('[checkout] STRIPE_SECRET_KEY missing/placeholder — skipping Stripe session creation.');
       return NextResponse.json({
-        url: `/order/${orderRow.id}?status=pending`,
+        url: `/order/${orderRow.id}?status=pending&token=${orderToken}`,
         order_number: orderRow.order_number,
         order_id: orderRow.id,
         stripe_skipped: true,
@@ -260,7 +263,7 @@ export async function POST(request: NextRequest) {
         mode: 'payment',
         line_items,
         customer_email: buyer.email,
-        success_url: `${origin}/order/{CHECKOUT_SESSION_ID}?status=success&order_id=${orderRow.id}`,
+        success_url: `${origin}/order/${orderRow.id}?status=success&token=${orderToken}`,
         cancel_url: `${origin}/checkout?cancelled=1`,
         metadata: {
           order_id: orderRow.id,
