@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     if (error) {
       const { data: fb, count } = await supabase
         .from('parts_v2')
-        .select('id,slug,name,brand,part_number,price,price_eur,stock_quantity,images,category_id,supplier_id', { count: 'exact' })
+        .select('id,slug,name,brand,part_number,price,price_eur,stock_quantity,images,category_id,supplier_id,updated_at', { count: 'exact' })
         .or(`name.ilike.%${q.replace(/[%_\\]/g, c => '\\' + c)}%,part_number.ilike.%${q.replace(/[%_\\]/g, c => '\\' + c)}%,brand.ilike.%${q.replace(/[%_\\]/g, c => '\\' + c)}%`)
         .in('status', ['active','out_of_stock'])
         .range((page-1)*perPage, page*perPage-1);

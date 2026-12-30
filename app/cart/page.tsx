@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useCart } from '../components/CartProvider';
+import { calcShipping, FREE_SHIPPING_THRESHOLD, CURRENCY } from '@/lib/shipping';
 
 export default function CartPage() {
   const { items, count, subtotal, updateQty, remove, clear } = useCart();
 
-  const currency = items[0]?.price_currency || 'RSD';
-  const freeShippingThreshold = 10000;
-  const shipping = subtotal >= freeShippingThreshold ? 0 : 600;
+  const currency = items[0]?.price_currency || CURRENCY;
+  const shipping = calcShipping(subtotal);
   const total = subtotal + shipping;
 
   if (!items || items.length === 0) {
@@ -102,7 +102,7 @@ export default function CartPage() {
 
             {shipping > 0 && (
               <p style={{ color: '#888', fontSize: '12px', marginBottom: '10px' }}>
-                Besplatna dostava za narudžbine preko {freeShippingThreshold.toLocaleString('sr-RS')} RSD
+                Besplatna dostava za narudžbine preko {FREE_SHIPPING_THRESHOLD.toLocaleString('sr-RS')} RSD
               </p>
             )}
 

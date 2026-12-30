@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useCart } from '../components/CartProvider';
+import { calcShipping, FREE_SHIPPING_THRESHOLD, CURRENCY } from '@/lib/shipping';
 
 interface BuyerForm {
   name: string;
@@ -29,9 +30,8 @@ export default function CheckoutPage() {
     notes: '',
   });
 
-  const currency = items[0]?.price_currency || 'RSD';
-  const freeShippingThreshold = 10000;
-  const shipping = subtotal >= freeShippingThreshold ? 0 : 600;
+  const currency = items[0]?.price_currency || CURRENCY;
+  const shipping = calcShipping(subtotal);
   const total = subtotal + shipping;
 
   useEffect(() => {
