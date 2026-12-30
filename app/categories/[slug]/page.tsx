@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { getParts, getCategories } from '@/lib/supabase';
 import type { Metadata } from 'next';
+import AddToCartButton from '@/app/components/AddToCartButton';
 
 const STATIC_CATEGORIES = [
   { slug: 'motor', name: 'Motor', icon: '⚙️', description: 'Delovi za motor' },
@@ -122,11 +123,12 @@ export default async function CategoryPage({ params }: { params: { slug: string 
                     <p style={{ color: inStock ? '#22c55e' : '#ef4444', fontSize: '12px', marginBottom: '10px' }}>
                       {inStock ? '✓ Na stanju' : '✗ Nema na stanju'}
                     </p>
+                    <AddToCartButton part={part} inStock={inStock} full />
                     <Link
                       href={`/parts/${part.slug || part.id}`}
-                      style={{ display: 'block', padding: '8px', background: '#ff4d00', borderRadius: '8px', color: '#fff', textDecoration: 'none', textAlign: 'center', fontSize: '13px', fontWeight: 600 }}
+                      style={{ display: 'block', padding: '8px', background: '#333', borderRadius: '8px', color: '#fff', textDecoration: 'none', textAlign: 'center', fontSize: '13px', marginTop: '6px' }}
                     >
-                      Vidi više
+                      Detalji
                     </Link>
                   </div>
                 </div>
