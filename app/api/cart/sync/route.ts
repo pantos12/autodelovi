@@ -19,6 +19,13 @@ export async function POST(req: Request) {
 
     const { session_id, items } = body;
 
+    if (session_id.length > 128) {
+      return NextResponse.json({ ok: false, error: 'session_id_too_long' }, { status: 400 });
+    }
+    if (items.length > 50) {
+      return NextResponse.json({ ok: false, error: 'too_many_items' }, { status: 400 });
+    }
+
     // 1) Upsert cart row by session_id
     const { data: cartRow, error: upsertErr } = await supabaseAdmin
       .from('carts')
