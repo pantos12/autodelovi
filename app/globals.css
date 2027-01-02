@@ -43,3 +43,35 @@ body {
   background: var(--background);
   color: var(--on-background);
 }
+
+.skip-to-content {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  z-index: 9999;
+  text-decoration: none;
+}
+
+.skip-to-content:focus {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: auto;
+  padding: 12px;
+  background: #f9372c;
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  overflow: visible;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
